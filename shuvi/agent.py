@@ -121,6 +121,8 @@ class Agent:
                 trace.token_usage.input += usage.input
                 trace.token_usage.output += usage.output
                 trace.token_usage.total += usage.total
+                if iterations > 0:
+                    trace.token_usage.last_input = usage.last_input
 
                 if hit_max:
                     trace.outcome = AGENT_OUTCOME.max_iterations
@@ -206,6 +208,7 @@ class Agent:
             total_usage.input += turn.usage.get("input", 0)
             total_usage.output += turn.usage.get("output", 0)
             total_usage.total += turn.usage.get("total", 0)
+            total_usage.last_input = turn.usage["last_input"]
 
             self._state.turn_count += 1
             iterations += 1
@@ -302,12 +305,13 @@ class Agent:
 
             for key in usage:
                 usage[key] += turn.usage.get(key, 0)
+            last_input = turn.usage.get("input", 0)
 
             empty = not turn.content and not turn.tool_calls and turn.finish_reason != "content_filter"
             if empty and empty_retries < self._loop.max_empty_retries:
                 empty_retries += 1
                 continue
-            return turn.model_copy(update={"usage": usage})
+            return turn.model_copy(update={"usage": {**usage, "last_input": last_input}})
 
     async def _execute_tool_call(self, tool_call: ToolCall) -> Tuple[Union[str, ImageResult], ToolCallTrace]:
         name = tool_call.function.name

@@ -7,7 +7,7 @@ python-dotenv = ">=1.0.1,<1.1.0"
 
 [project]
 name = "shuvi"
-version = "0.1.4"
+version = "0.1.5"
 description = "A lightweight async agent loop for building AI companions with Python."
 authors = [{ name = "phillychi3", email = "phillychi3@gmail.com" }]
 license = { text = "MIT License" }
